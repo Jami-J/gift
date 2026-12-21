@@ -49,6 +49,7 @@ function persist(){ localStorage.setItem('cq-quantities', JSON.stringify(state.q
 function selectedCount(){ return Object.values(state.quantities).reduce((a,b)=>a+b,0); }
 function selectedTotal(){ return products.reduce((sum,p)=>sum+(state.quantities[p.id]||0)*p.price,0); }
 function renderChips(){ $('chips').innerHTML = ['全部',...categoryOrder].map(c=>`<button class="chip ${c===state.category?'active':''}" data-category="${c}">${c}</button>`).join(''); }
+function imageUrl(path){ return location.hostname.endsWith('github.io') ? '/gift/'+path : path; }
 function visibleProducts(){
  let list=products.filter(p=>state.category==='全部'||p.category===state.category).filter(p=>{
    const q=state.search.trim().toLowerCase(); return !q || `${p.id} ${p.name} ${p.spec} ${p.category}`.toLowerCase().includes(q);
@@ -59,7 +60,7 @@ function visibleProducts(){
 }
 function renderGrid(){
  const list=visibleProducts(); $('resultLabel').textContent=`显示 ${list.length} 款`;
- $('grid').innerHTML=list.length?list.map(p=>{const qty=state.quantities[p.id]||0;return `<article class="card ${qty?'selected':''}" data-id="${p.id}" tabindex="0" aria-pressed="${!!qty}"><div class="card-top"><span class="number">No.${p.id}</span><span class="category">${p.category}</span></div><div class="thumb"><img src="${p.image}" alt="${p.name}" loading="lazy"></div><h3>${p.name}</h3><div class="meta"><span>${p.spec}</span><strong class="price">${money(p.price)}<small> / 件</small></strong></div><span class="check">✓</span><span class="qty"><button data-action="minus" aria-label="减少数量">−</button><strong>${qty}</strong><button data-action="plus" aria-label="增加数量">＋</button></span></article>`}).join(''):'<div class="no-results">没有找到匹配商品<br><small>试试更短的关键词，或重置筛选。</small></div>';
+ $('grid').innerHTML=list.length?list.map(p=>{const qty=state.quantities[p.id]||0;return `<article class="card ${qty?'selected':''}" data-id="${p.id}" tabindex="0" aria-pressed="${!!qty}"><div class="card-top"><span class="number">No.${p.id}</span><span class="category">${p.category}</span></div><div class="thumb"><img src="${imageUrl(p.image)}" alt="${p.name}" loading="lazy"></div><h3>${p.name}</h3><div class="meta"><span>${p.spec}</span><strong class="price">${money(p.price)}<small> / 件</small></strong></div><span class="check">✓</span><span class="qty"><button data-action="minus" aria-label="减少数量">−</button><strong>${qty}</strong><button data-action="plus" aria-label="增加数量">＋</button></span></article>`}).join(''):'<div class="no-results">没有找到匹配商品<br><small>试试更短的关键词，或重置筛选。</small></div>';
 }
 function renderSummary(){
  const count=selectedCount(), total=selectedTotal(); $('selectedCount').textContent=count; $('mobileCount').textContent=count; $('heroTotal').textContent=money(total); $('total').textContent=money(total);
@@ -81,6 +82,7 @@ $('summaryToggle').addEventListener('click',()=>{const summary=document.querySel
 render();
 </script>
 </body></html>
+
 
 
 
